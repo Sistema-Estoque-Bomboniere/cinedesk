@@ -1,0 +1,25 @@
+# Build
+target/
+build/
+dist/
+out/
+*.class
+*.jar
+
+# Configuração local (contém senha do banco)
+src/main/resources/db.properties
+
+# IDEs
+.idea/
+*.iml
+.vscode/
+nbproject/private/
+nbactions.xml
+.settings/
+.classpath
+.project
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log
