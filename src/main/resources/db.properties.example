@@ -1,0 +1,3 @@
+db.url=jdbc:mysql://localhost:3306/cinedesk?serverTimezone=America/Sao_Paulo&allowPublicKeyRetrieval=true&useSSL=false
+db.usuario=root
+db.senha=SUA_SENHA_AQUI
