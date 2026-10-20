@@ -19,7 +19,6 @@ CREATE TABLE movimentacao_estoque
     id_produto INT NOT NULL,
     id_funcionario INT NOT NULL,
     quantidade INT NOT NULL,
-    tipo_movimentacao ENUM('entrada', 'saida') NOT NULL DEFAULT 'entrada',
     data_hora_movimentacao DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     observacao VARCHAR(255) NULL
 );
@@ -48,9 +47,9 @@ CREATE TABLE cliente
 (
     id_cliente INT PRIMARY KEY AUTO_INCREMENT,
     nome VARCHAR(100) NOT NULL,
-    cpf VARCHAR(14) NOT NULL,
+    cpf VARCHAR(11) NOT NULL,
     email VARCHAR(120) NOT NULL,
-    telefone CHAR(15) NOT NULL,
+    telefone VARCHAR(15) NOT NULL,
     ativo BOOLEAN NOT NULL DEFAULT TRUE,
     UNIQUE (cpf),
     UNIQUE (email)
