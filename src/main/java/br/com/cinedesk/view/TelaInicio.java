@@ -1,0 +1,150 @@
+package br.com.cinedesk.view;
+
+import javax.swing.*;
+import javax.swing.border.EmptyBorder;
+import javax.swing.border.TitledBorder;
+import javax.swing.table.DefaultTableModel;
+import java.awt.*;
+
+public class TelaInicio extends JFrame {
+    /* ============ PALETA DE CORES ============ */
+    private static final Color VINHO = new Color(116, 25, 25);
+    private static final Color FUNDO = new Color(190, 190, 190);
+    private static final Color BRANCO = Color.WHITE;
+
+    private static final Font FONTE_TITULO = new Font("Segoe UI", Font.BOLD, 20);
+    private static final Font FONTE_BOTAO  = new Font("Segoe UI", Font.BOLD, 13);
+    private static final Font FONTE_TEXTO  = new Font("Segoe UI", Font.PLAIN, 13);
+    private static final Font FONTE_CARD   = new Font("Segoe UI", Font.BOLD, 26);
+
+    /* ============ ============*/
+
+    private JTable tabela;
+    private DefaultTableModel modelo;
+    private JTextField txtPesquisa;
+    private JComboBox<String> cbFiltro;
+
+    public TelaInicio(){
+        setTitle("CineDesk - Controle de Estoque da Bomboniere");
+        setSize(1100,650);
+        setLocationRelativeTo(null);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        setLayout(new BorderLayout());
+
+        setJMenuBar(criarMenu());
+        add(criarMenuLateral(), BorderLayout.WEST);
+        add(criarCentro(), BorderLayout.CENTER);
+        add(criarRodape(), BorderLayout.SOUTH);
+    }
+
+    private JMenuBar criarMenu(){
+        JMenuBar bar = new JMenuBar();
+        for (String s : new String[]{"Sistema", "Cadastros", "Estoque", "Relatórios", "Ajuda"}){
+            bar.add(new JMenu(s));
+        }
+        return bar;
+    }
+
+    private JPanel criarMenuLateral(){
+        JPanel p = new JPanel(new BorderLayout());
+        p.setPreferredSize(new Dimension(150,0));
+        p.setBackground(Color.WHITE);
+
+        JPanel topo = new JPanel(new GridLayout(0,1,0,8));
+        topo.setOpaque(false);
+        JButton btnInicio = new JButton("Início");
+        btnInicio.setBackground(VINHO);
+        btnInicio.setForeground(Color.WHITE);
+        topo.add(btnInicio);
+        for (String s : new String[]{"Produtos", "Clientes", "Estoque", "Relatórios"}){
+            topo.add(new JButton(s));
+        }
+        p.add(topo, BorderLayout.NORTH);
+        p.add(new JButton("Sair"), BorderLayout.SOUTH);
+        return p;
+    }
+
+    private JPanel criarCentro(){
+        JPanel p = new JPanel();
+        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
+        p.setBorder(new EmptyBorder(10,10,10,10));
+        p.add(criarCabecalho());
+        p.add(criarBoasVindas());
+        p.add(criarCards());
+        p.add(criarEstoque());
+        return p;
+    }
+
+    private JPanel criarCabecalho() {
+        JPanel p = new JPanel(new BorderLayout());
+        JLabel logo = new JLabel("CineDesk  |  Controle de Estoque da Bomboniere");
+        logo.setFont(new Font("SansSerif", Font.BOLD, 18));
+        JLabel user = new JLabel("<html><b>Ana Paula</b><br>Perfil: Operador</html>");
+        p.add(logo, BorderLayout.WEST);
+        p.add(user, BorderLayout.EAST);
+        return p;
+    }
+
+    private JPanel criarBoasVindas() {
+        JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        p.setBorder(new TitledBorder("Bem vindo(a) ao CineDesk"));
+        p.add(new JLabel("<html><b>Sistema de Controle de Estoque da Bomboniere.</b><br>"
+                + "Aqui você pode gerenciar os produtos, clientes, estoque e gerar relatórios.</html>"));
+        return p;
+    }
+
+    private JPanel criarCards() {
+        JPanel p = new JPanel(new GridLayout(1, 4, 10, 0));
+        p.add(card("Total de Produtos", "0"));
+        p.add(card("Estoque Baixo", "0"));
+        p.add(card("Entradas Recentes", "0"));
+        p.add(card("Total de Clientes", "0"));
+        return p;
+    }
+
+    private JPanel card(String titulo, String valor) {
+        JPanel c = new JPanel(new GridLayout(2, 1));
+        c.setBorder(BorderFactory.createLineBorder(Color.GRAY));
+        JLabel t = new JLabel(titulo, SwingConstants.CENTER);
+        JLabel v = new JLabel(valor, SwingConstants.CENTER);
+        v.setFont(new Font("SansSerif", Font.BOLD, 22));
+        c.add(t);
+        c.add(v);
+        return c;
+    }
+
+    private JPanel criarEstoque(){
+        JPanel p = new JPanel(new BorderLayout(0,5));
+        p.setBorder(new TitledBorder("Produtos em Estoque"));
+
+        JPanel filtros = new JPanel(new BorderLayout(5,0));
+        txtPesquisa = new JTextField();
+        cbFiltro = new JComboBox<>(new String[]{"Todos", "Normal", "Crítico"});
+        filtros.add(txtPesquisa, BorderLayout.CENTER);
+        filtros.add(cbFiltro, BorderLayout.EAST);
+
+        modelo = new DefaultTableModel(
+                new String[]{"Código", "Categoria", "Quantidade", "Preço Unitário", "Estoque Mínimo", "Status"}, 0){
+            @Override public boolean isCellEditable(int r, int c){return  false;}
+        };
+        tabela = new JTable(modelo);
+        tabela.getTableHeader().setBackground(VINHO);
+        tabela.getTableHeader().setForeground(Color.WHITE);
+
+        p.add(filtros, BorderLayout.NORTH);
+        p.add(new JScrollPane(tabela), BorderLayout.CENTER);
+        return p;
+    }
+
+    private JPanel criarRodape(){
+        JPanel p = new JPanel(new BorderLayout());
+        p.setBorder(new EmptyBorder(3,8,3,8));
+        p.add(new JLabel("CineDesk - Controle de Estoque de Bomboniere"), BorderLayout.WEST);
+        return p;
+    }
+
+    public static void main(String[] args){
+        SwingUtilities.invokeLater(() -> new  TelaInicio().setVisible(true));
+    }
+}
+
