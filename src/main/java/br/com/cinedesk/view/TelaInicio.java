@@ -79,7 +79,7 @@ public class TelaInicio extends JFrame {
         JPanel p = new JPanel(new BorderLayout());
         JLabel logo = new JLabel("CineDesk  |  Controle de Estoque da Bomboniere");
         logo.setFont(new Font("SansSerif", Font.BOLD, 18));
-        JLabel user = new JLabel("<html><b>Ana Paula</b><br>Perfil: Operador</html>");
+        JLabel user = new JLabel("<html><b>Matheus Ferreira</b><br>Perfil: Operador</html>");
         p.add(logo, BorderLayout.WEST);
         p.add(user, BorderLayout.EAST);
         return p;
