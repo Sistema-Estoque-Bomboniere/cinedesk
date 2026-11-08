@@ -1,0 +1,100 @@
+package br.com.cinedesk.dao;
+
+import br.com.cinedesk.model.Produto;
+import br.com.cinedesk.util.ConexaoFactory;
+import br.com.cinedesk.model.Categoria;
+
+
+import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
+
+public class ProdutoDAO {
+
+    private static final String SELECT_BASE =
+            "SELECT p.id, p.nome, p.descricao, p.quantidade, p.preco_unitario, " +
+                    "p.estoque_minimo, p.ativo, c.id AS categoria_id, c.nome AS categoria_nome " +
+                    "FROM produto p JOIN categoria c ON c.id = p.categoria_id ";
+
+    public void inserir(Produto p) throws SQLException {
+        String sql = "INSERT INTO produto (nome, descricao, categoria_id, quantidade, " +
+                "preco_unitario, estoque_minimo, ativo) VALUES (?, ?, ?, ?, ?, ?, ?)";
+        try (Connection con = ConexaoFactory.getConexao();
+             PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+            preencher(ps, p);
+            ps.executeUpdate();
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                if (rs.next()) p.setId(rs.getInt(1));
+            }
+        }
+    }
+
+    public List<Produto> listar() throws SQLException {
+        List<Produto> lista = new ArrayList<>();
+        try (Connection con = ConexaoFactory.getConexao();
+             PreparedStatement ps = con.prepareStatement(SELECT_BASE + "ORDER BY p.nome");
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) lista.add(mapear(rs));
+        }
+        return lista;
+    }
+
+    public Produto buscarPorId(int id) throws SQLException {
+        try (Connection con = ConexaoFactory.getConexao();
+             PreparedStatement ps = con.prepareStatement(SELECT_BASE + "WHERE p.id = ?")) {
+            ps.setInt(1, id);
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) return mapear(rs);
+            }
+        }
+        return null;
+    }
+
+    public void atualizar(Produto p) throws SQLException {
+        String sql = "UPDATE produto SET nome = ?, descricao = ?, categoria_id = ?, quantidade = ?, " +
+                "preco_unitario = ?, estoque_minimo = ?, ativo = ? WHERE id = ?";
+        try (Connection con = ConexaoFactory.getConexao();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            preencher(ps, p);
+            ps.setInt(8, p.getId());
+            ps.executeUpdate();
+        }
+    }
+
+    public void excluir(int id) throws SQLException {
+        String sql = "DELETE FROM produto WHERE id = ?";
+        try (Connection con = ConexaoFactory.getConexao();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setInt(1, id);
+            ps.executeUpdate();
+        }
+    }
+
+    // Parâmetros 1 a 7, na mesma ordem do INSERT e do UPDATE
+    private void preencher(PreparedStatement ps, Produto p) throws SQLException {
+        ps.setString(1, p.getNome());
+        ps.setString(2, p.getDescricao());
+        ps.setInt(3, p.getCategoria().getId());
+        ps.setInt(4, p.getQuantidade());
+        ps.setBigDecimal(5, p.getPrecoUnitario());
+        ps.setInt(6, p.getEstoqueMinimo());
+        ps.setBoolean(7, p.isAtivo());
+    }
+
+    private Produto mapear(ResultSet rs) throws SQLException {
+        Categoria c = new Categoria();
+        c.setId(rs.getInt("categoria_id"));
+        c.setNome(rs.getString("categoria_nome"));
+
+        Produto p = new Produto();
+        p.setId(rs.getInt("id"));
+        p.setNome(rs.getString("nome"));
+        p.setDescricao(rs.getString("descricao"));
+        p.setCategoria(c);
+        p.setQuantidade(rs.getInt("quantidade"));
+        p.setPrecoUnitario(rs.getBigDecimal("preco_unitario"));
+        p.setEstoqueMinimo(rs.getInt("estoque_minimo"));
+        p.setAtivo(rs.getBoolean("ativo"));
+        return p;
+    }
+}
