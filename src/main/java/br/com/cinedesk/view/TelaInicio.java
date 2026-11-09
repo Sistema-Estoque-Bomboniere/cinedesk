@@ -1,5 +1,6 @@
 package br.com.cinedesk.view;
 
+import br.com.cinedesk.util.Sessao;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
@@ -60,8 +61,20 @@ public class TelaInicio extends JFrame {
             topo.add(new JButton(s));
         }
         p.add(topo, BorderLayout.NORTH);
-        p.add(new JButton("Sair"), BorderLayout.SOUTH);
+        JButton btnSair = new JButton("Sair");
+        btnSair.addActionListener(e -> sair());
+        p.add(btnSair, BorderLayout.SOUTH);
         return p;
+    }
+
+    private void sair() {
+        int resposta = JOptionPane.showConfirmDialog(this, "Deseja sair do sistema?", "Sair", JOptionPane.YES_NO_OPTION);
+
+        if (resposta == JOptionPane.YES_OPTION) {
+            Sessao.encerrar();
+            new TelaLogin().setVisible(true);
+            dispose();
+        }
     }
 
     private JPanel criarCentro(){
@@ -79,7 +92,11 @@ public class TelaInicio extends JFrame {
         JPanel p = new JPanel(new BorderLayout());
         JLabel logo = new JLabel("CineDesk  |  Controle de Estoque da Bomboniere");
         logo.setFont(new Font("SansSerif", Font.BOLD, 18));
-        JLabel user = new JLabel("<html><b>Matheus Ferreira</b><br>Perfil: Operador</html>");
+        String nome = "Usuário não logado";
+        if (Sessao.isLogado()) {
+            nome = Sessao.getFuncionarioLogado().getNome();
+        }
+        JLabel user = new JLabel("<html><b>" + nome + "</b><br>Perfil: Operador</html>");
         p.add(logo, BorderLayout.WEST);
         p.add(user, BorderLayout.EAST);
         return p;
