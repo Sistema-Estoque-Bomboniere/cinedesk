@@ -9,7 +9,7 @@ import java.util.List;
 
 public class CategoriaDAO {
     public void inserir(Categoria c ) throws SQLException{
-        String SQL = "INSERT INTO categoria (nome) VALUES (?)";
+        String SQL = "INSERT INTO categoria_produto (nome) VALUES (?)";
         try(Connection con = ConexaoFactory.getConexao();
             PreparedStatement ps = con.prepareStatement(SQL, Statement.RETURN_GENERATED_KEYS)){
             ps.setString(1, c.getNome());
@@ -22,7 +22,7 @@ public class CategoriaDAO {
 
     public List<Categoria> listar() throws SQLException{
         List<Categoria> lista = new ArrayList<>();
-        String SQL = "SELECT id, nome FROM categoria ORDER BY nome";
+        String SQL = "SELECT id_categoria_produto, nome FROM categoria_produto ORDER BY nome";
         try (Connection con = ConexaoFactory.getConexao();
              PreparedStatement ps = con.prepareStatement(SQL);
              ResultSet rs = ps.executeQuery()) {
@@ -34,7 +34,7 @@ public class CategoriaDAO {
     }
 
     public Categoria buscarPorId(int id) throws SQLException {
-        String sql = "SELECT id, nome FROM categoria WHERE id = ?";
+        String sql = "SELECT id_categoria_produto, nome FROM categoria_produto WHERE id_categoria_produto = ?";
         try (Connection con = ConexaoFactory.getConexao();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);
@@ -46,7 +46,7 @@ public class CategoriaDAO {
     }
 
     public void atualizar(Categoria c) throws SQLException {
-        String sql = "UPDATE categoria SET nome = ? WHERE id = ?";
+        String sql = "UPDATE categoria_produto SET nome = ? WHERE id_categoria_produto = ?";
         try (Connection con = ConexaoFactory.getConexao();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setString(1, c.getNome());
@@ -56,7 +56,7 @@ public class CategoriaDAO {
     }
 
     public void excluir(int id) throws SQLException {
-        String sql = "DELETE FROM categoria WHERE id = ?";
+        String sql = "DELETE FROM categoria_produto WHERE id_categoria_produto = ?";
         try (Connection con = ConexaoFactory.getConexao();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);
@@ -66,7 +66,7 @@ public class CategoriaDAO {
 
     private Categoria mapear(ResultSet rs) throws SQLException {
         Categoria c = new Categoria();
-        c.setId(rs.getInt("id"));
+        c.setId(rs.getInt("id_categoria_produto"));
         c.setNome(rs.getString("nome"));
         return c;
     }

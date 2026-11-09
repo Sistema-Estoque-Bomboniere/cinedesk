@@ -12,12 +12,12 @@ import java.util.List;
 public class ProdutoDAO {
 
     private static final String SELECT_BASE =
-            "SELECT p.id, p.nome, p.descricao, p.quantidade, p.preco_unitario, " +
-                    "p.estoque_minimo, p.ativo, c.id AS categoria_id, c.nome AS categoria_nome " +
-                    "FROM produto p JOIN categoria c ON c.id = p.categoria_id ";
+            "SELECT p.id_produto, p.nome, p.descricao, p.quantidade, p.preco_unitario, " +
+                    "p.estoque_minimo, p.ativo, c.id_categoria_produto AS categoria_id, c.nome AS categoria_nome " +
+                    "FROM produto p JOIN categoria_produto c ON c.id_categoria_produto = p.id_categoria_produto ";
 
     public void inserir(Produto p) throws SQLException {
-        String sql = "INSERT INTO produto (nome, descricao, categoria_id, quantidade, " +
+        String sql = "INSERT INTO produto (nome, descricao, id_categoria_produto, quantidade, " +
                 "preco_unitario, estoque_minimo, ativo) VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (Connection con = ConexaoFactory.getConexao();
              PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -41,7 +41,7 @@ public class ProdutoDAO {
 
     public Produto buscarPorId(int id) throws SQLException {
         try (Connection con = ConexaoFactory.getConexao();
-             PreparedStatement ps = con.prepareStatement(SELECT_BASE + "WHERE p.id = ?")) {
+             PreparedStatement ps = con.prepareStatement(SELECT_BASE + "WHERE p.id_produto = ?")) {
             ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) return mapear(rs);
@@ -51,8 +51,8 @@ public class ProdutoDAO {
     }
 
     public void atualizar(Produto p) throws SQLException {
-        String sql = "UPDATE produto SET nome = ?, descricao = ?, categoria_id = ?, quantidade = ?, " +
-                "preco_unitario = ?, estoque_minimo = ?, ativo = ? WHERE id = ?";
+        String sql = "UPDATE produto SET nome = ?, descricao = ?, id_categoria_produto = ?, quantidade = ?, " +
+                "preco_unitario = ?, estoque_minimo = ?, ativo = ? WHERE id_produto = ?";
         try (Connection con = ConexaoFactory.getConexao();
              PreparedStatement ps = con.prepareStatement(sql)) {
             preencher(ps, p);
@@ -62,7 +62,7 @@ public class ProdutoDAO {
     }
 
     public void excluir(int id) throws SQLException {
-        String sql = "DELETE FROM produto WHERE id = ?";
+        String sql = "DELETE FROM produto WHERE id_produto = ?";
         try (Connection con = ConexaoFactory.getConexao();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);
@@ -87,7 +87,7 @@ public class ProdutoDAO {
         c.setNome(rs.getString("categoria_nome"));
 
         Produto p = new Produto();
-        p.setId(rs.getInt("id"));
+        p.setId(rs.getInt("id_produto"));
         p.setNome(rs.getString("nome"));
         p.setDescricao(rs.getString("descricao"));
         p.setCategoria(c);
