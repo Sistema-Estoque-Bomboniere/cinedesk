@@ -1,5 +1,6 @@
 package br.com.cinedesk.dao;
 
+import br.com.cinedesk.exception.PersistenciaException;
 import br.com.cinedesk.model.Produto;
 import br.com.cinedesk.util.ConexaoFactory;
 import br.com.cinedesk.model.Categoria;
@@ -16,7 +17,7 @@ public class ProdutoDAO {
                     "p.estoque_minimo, p.ativo, c.id_categoria_produto AS categoria_id, c.nome AS categoria_nome " +
                     "FROM produto p JOIN categoria_produto c ON c.id_categoria_produto = p.id_categoria_produto ";
 
-    public void inserir(Produto p) throws SQLException {
+    public void inserir(Produto p) {
         String sql = "INSERT INTO produto (nome, descricao, id_categoria_produto, quantidade, " +
                 "preco_unitario, estoque_minimo, ativo) VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (Connection con = ConexaoFactory.getConexao();
@@ -26,31 +27,37 @@ public class ProdutoDAO {
             try (ResultSet rs = ps.getGeneratedKeys()) {
                 if (rs.next()) p.setId(rs.getInt(1));
             }
+        }catch (SQLException e){
+            throw new PersistenciaException("Erro ao cadastrar produto.", e);
         }
     }
 
-    public List<Produto> listar() throws SQLException {
+    public List<Produto> listar() {
         List<Produto> lista = new ArrayList<>();
         try (Connection con = ConexaoFactory.getConexao();
              PreparedStatement ps = con.prepareStatement(SELECT_BASE + "ORDER BY p.nome");
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) lista.add(mapear(rs));
+        }catch (SQLException e){
+            throw new PersistenciaException("Erro ao listar produto.", e);
         }
         return lista;
     }
 
-    public Produto buscarPorId(int id) throws SQLException {
+    public Produto buscarPorId(int id) {
         try (Connection con = ConexaoFactory.getConexao();
              PreparedStatement ps = con.prepareStatement(SELECT_BASE + "WHERE p.id_produto = ?")) {
             ps.setInt(1, id);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) return mapear(rs);
             }
+        }catch (SQLException e){
+            throw new PersistenciaException("Erro ao buscar produto.", e);
         }
         return null;
     }
 
-    public void atualizar(Produto p) throws SQLException {
+    public void atualizar(Produto p) {
         String sql = "UPDATE produto SET nome = ?, descricao = ?, id_categoria_produto = ?, quantidade = ?, " +
                 "preco_unitario = ?, estoque_minimo = ?, ativo = ? WHERE id_produto = ?";
         try (Connection con = ConexaoFactory.getConexao();
@@ -58,15 +65,21 @@ public class ProdutoDAO {
             preencher(ps, p);
             ps.setInt(8, p.getId());
             ps.executeUpdate();
+        }catch (SQLException e){
+            throw new PersistenciaException("Erro ao atualizar produto.", e);
         }
     }
 
-    public void excluir(int id) throws SQLException {
+    public void excluir(int id){
         String sql = "DELETE FROM produto WHERE id_produto = ?";
         try (Connection con = ConexaoFactory.getConexao();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);
             ps.executeUpdate();
+        }catch (SQLIntegrityConstraintViolationException e){
+            throw new PersistenciaException("Este produto possui movimentações de estoque e não pode ser excluído.", e);
+        }catch (SQLException e) {
+            throw new PersistenciaException("Erro ao excluir produto.", e);
         }
     }
 
@@ -96,5 +109,20 @@ public class ProdutoDAO {
         p.setEstoqueMinimo(rs.getInt("estoque_minimo"));
         p.setAtivo(rs.getBoolean("ativo"));
         return p;
+    }
+
+    public boolean existePorNome(String nome, int idIgnorado) {
+        String sql = "SELECT COUNT(*) FROM produto WHERE nome = ? AND id_produto<> ?";
+        try(Connection con = ConexaoFactory.getConexao();
+            PreparedStatement ps = con.prepareStatement(sql)){
+            ps.setString(1, nome);
+            ps.setInt(2, idIgnorado);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1) > 0;
+            }
+        } catch (SQLException e) {
+            throw new PersistenciaException("Erro ao verificar nome do produto.", e);
+        }
     }
 }
