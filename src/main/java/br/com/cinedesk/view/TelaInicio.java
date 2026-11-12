@@ -26,7 +26,7 @@ public class TelaInicio extends JFrame {
     private JComboBox<String> cbFiltro;
     private CardLayout cards;
     private JPanel painelCentral;
-    private TelaProdutos telaProdutos;
+    private TelaProduto telaProduto;
 
     public TelaInicio(){
         setTitle("CineDesk - Controle de Estoque da Bomboniere");
@@ -58,10 +58,11 @@ public class TelaInicio extends JFrame {
         JButton btnInicio = new JButton("Início");
         btnInicio.setBackground(VINHO);
         btnInicio.setForeground(Color.WHITE);
+        btnInicio.addActionListener(e -> cards.show(painelCentral, "inicio"));
         topo.add(btnInicio);
         JButton btnProdutos = new JButton("Produtos");
         btnProdutos.addActionListener(e -> {
-            telaProdutos.carregarTabela();
+            telaProduto.carregarTabela();
             cards.show(painelCentral, "produtos");
         });
         topo.add(btnProdutos);
@@ -88,17 +89,20 @@ public class TelaInicio extends JFrame {
     private JPanel criarPainelCentral() {
         cards = new CardLayout();
         painelCentral = new JPanel(cards);
-        telaProdutos = new TelaProdutos();
+        telaProduto = new TelaProduto();
         painelCentral.add(criarCentro(), "inicio");
-        painelCentral.add(telaProdutos, "produtos");
-        return painelCentral;
+        painelCentral.add(telaProduto, "produtos");
+
+        JPanel p = new JPanel(new BorderLayout(0, 10));
+        p.setBorder(new EmptyBorder(10, 10, 10, 10));
+        p.add(criarCabecalho(), BorderLayout.NORTH);
+        p.add(painelCentral, BorderLayout.CENTER);
+        return p;
     }
 
     private JPanel criarCentro(){
         JPanel p = new JPanel();
         p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
-        p.setBorder(new EmptyBorder(10,10,10,10));
-        p.add(criarCabecalho());
         p.add(criarBoasVindas());
         p.add(criarCards());
         p.add(criarEstoque());
@@ -107,14 +111,31 @@ public class TelaInicio extends JFrame {
 
     private JPanel criarCabecalho() {
         JPanel p = new JPanel(new BorderLayout());
-        JLabel logo = new JLabel("CineDesk  |  Controle de Estoque da Bomboniere");
-        logo.setFont(new Font("SansSerif", Font.BOLD, 18));
+        p.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(Color.GRAY),
+                new EmptyBorder(8, 12, 8, 12)));
+
+        JLabel logo = new JLabel("CineDesk");
+        logo.setFont(new Font("Segoe UI", Font.BOLD, 30));
+        logo.setForeground(VINHO);
+
+        JLabel subtitulo = new JLabel("Controle de Estoque da Bomboniere");
+        subtitulo.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        subtitulo.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 1, 0, 0, Color.DARK_GRAY),
+                new EmptyBorder(0, 10, 0, 0)));
+
+        JPanel esquerda = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
+        esquerda.setOpaque(false);
+        esquerda.add(logo);
+        esquerda.add(subtitulo);
+
         String nome = "Usuário não logado";
         if (Sessao.isLogado()) {
             nome = Sessao.getFuncionarioLogado().getNome();
         }
         JLabel user = new JLabel("<html><b>" + nome + "</b><br>Perfil: Operador</html>");
-        p.add(logo, BorderLayout.WEST);
+        p.add(esquerda, BorderLayout.WEST);
         p.add(user, BorderLayout.EAST);
         return p;
     }

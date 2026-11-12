@@ -6,13 +6,17 @@ import br.com.cinedesk.service.ProdutoService;
 import br.com.cinedesk.util.FormatadorUtil;
 
 import javax.swing.*;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableRowSorter;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.List;
+import java.util.regex.Pattern;
 
-public class TelaProdutos extends JPanel {
+public class TelaProduto extends JPanel {
     private static final Color VINHO = new Color(116, 25, 25);
 
     private final ProdutoService produtoService = new ProdutoService();
@@ -22,8 +26,12 @@ public class TelaProdutos extends JPanel {
     private List<Produto> produtos;
     private JButton btnEditar;
     private JButton btnExcluir;
+    private JTextField txtFiltro;
+    private TableRowSorter<DefaultTableModel> sorter;
 
-    public TelaProdutos() {
+
+
+    public TelaProduto() {
         setLayout(new BorderLayout(0, 8));
         add(criarBarra(), BorderLayout.NORTH);
         add(criarTabela(), BorderLayout.CENTER);
@@ -45,6 +53,15 @@ public class TelaProdutos extends JPanel {
         botoes.add(btnEditar);
         botoes.add(btnExcluir);
 
+        txtFiltro = new JTextField(20);
+        txtFiltro.getDocument().addDocumentListener(new DocumentListener() {
+            @Override public void insertUpdate(DocumentEvent e) { filtrar(); }
+            @Override public void removeUpdate(DocumentEvent e) { filtrar(); }
+            @Override public void changedUpdate(DocumentEvent e) { filtrar(); }
+        });
+        botoes.add(new JLabel("  |  Filtrar:"));
+        botoes.add(txtFiltro);
+
         JPanel p = new JPanel(new BorderLayout());
         p.add(botoes, BorderLayout.NORTH);
         p.add(new JLabel("Duplo clique para editar. Selecione uma linha para habilitar Editar/Excluir."),
@@ -59,6 +76,8 @@ public class TelaProdutos extends JPanel {
         };
         tabela = new JTable(modelo);
         tabela.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+        sorter = new TableRowSorter<>(modelo);
+        tabela.setRowSorter(sorter);
         tabela.getTableHeader().setBackground(VINHO);
         tabela.getTableHeader().setForeground(Color.WHITE);
 
@@ -96,6 +115,15 @@ public class TelaProdutos extends JPanel {
             }
         } catch (PersistenciaException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void filtrar() {
+        String texto = txtFiltro.getText().trim();
+        if (texto.isEmpty()) {
+            sorter.setRowFilter(null);
+        } else {
+            sorter.setRowFilter(RowFilter.regexFilter("(?i)" + Pattern.quote(texto)));
         }
     }
 
