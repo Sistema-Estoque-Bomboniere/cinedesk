@@ -28,6 +28,7 @@ public class TelaInicio extends JFrame {
     private JPanel painelCentral;
     private TelaProduto telaProduto;
     private TelaClientes telaClientes;
+    private TelaEstoque telaEstoque;
     private JButton[] botoesMenu;
 
     public TelaInicio(){
@@ -60,7 +61,8 @@ public class TelaInicio extends JFrame {
         JButton btnInicio = new JButton("Início");
         JButton btnProdutos = new JButton("Produtos");
         JButton btnClientes = new JButton("Clientes");
-        botoesMenu = new JButton[]{btnInicio, btnProdutos, btnClientes};
+        JButton btnEstoque = new JButton("Estoque");
+        botoesMenu = new JButton[]{btnInicio, btnProdutos, btnClientes, btnEstoque};
         selecionarMenu(btnInicio);
 
         btnInicio.addActionListener(e -> {
@@ -80,7 +82,13 @@ public class TelaInicio extends JFrame {
             cards.show(painelCentral, "clientes");
         });
         topo.add(btnClientes);
-        for (String s : new String[]{"Estoque", "Relatórios"}){
+        btnEstoque.addActionListener(e -> {
+            telaEstoque.carregarTabela();
+            selecionarMenu(btnEstoque);
+            cards.show(painelCentral, "estoque");
+        });
+        topo.add(btnEstoque);
+        for (String s : new String[]{"Relatórios"}){
             topo.add(new JButton(s));
         }
         p.add(topo, BorderLayout.NORTH);
@@ -116,6 +124,8 @@ public class TelaInicio extends JFrame {
         telaClientes = new TelaClientes();
         painelCentral.add(telaProduto, "produtos");
         painelCentral.add(telaClientes, "clientes");
+        telaEstoque = new TelaEstoque();
+        painelCentral.add(telaEstoque, "estoque");
 
         JPanel p = new JPanel(new BorderLayout(0, 10));
         p.setBorder(new EmptyBorder(10, 10, 10, 10));
