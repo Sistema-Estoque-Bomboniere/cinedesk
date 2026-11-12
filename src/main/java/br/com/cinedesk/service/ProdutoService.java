@@ -1,7 +1,9 @@
 package br.com.cinedesk.service;
 
+import br.com.cinedesk.dao.CategoriaDAO;
 import br.com.cinedesk.dao.ProdutoDAO;
 import br.com.cinedesk.exception.NegocioException;
+import br.com.cinedesk.model.Categoria;
 import br.com.cinedesk.model.Produto;
 import br.com.cinedesk.util.ValidadorUtil;
 
@@ -10,6 +12,7 @@ import java.util.List;
 
 public class ProdutoService {
     private final ProdutoDAO produtoDAO = new ProdutoDAO();
+    private final CategoriaDAO categoriaDAO = new CategoriaDAO();
 
     private void validar(Produto p){
         if (ValidadorUtil.vazio(p.getNome())){
@@ -68,5 +71,9 @@ public class ProdutoService {
 
     public List<Produto> listar(){
         return produtoDAO.listar();
+    }
+
+    public List<Categoria> listarCategorias(){
+        return categoriaDAO.listar();
     }
 }
