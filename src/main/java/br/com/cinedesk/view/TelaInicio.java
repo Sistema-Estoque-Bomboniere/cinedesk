@@ -24,6 +24,9 @@ public class TelaInicio extends JFrame {
     private DefaultTableModel modelo;
     private JTextField txtPesquisa;
     private JComboBox<String> cbFiltro;
+    private CardLayout cards;
+    private JPanel painelCentral;
+    private TelaProdutos telaProdutos;
 
     public TelaInicio(){
         setTitle("CineDesk - Controle de Estoque da Bomboniere");
@@ -31,10 +34,9 @@ public class TelaInicio extends JFrame {
         setLocationRelativeTo(null);
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         setLayout(new BorderLayout());
-
         setJMenuBar(criarMenu());
         add(criarMenuLateral(), BorderLayout.WEST);
-        add(criarCentro(), BorderLayout.CENTER);
+        add(criarPainelCentral(), BorderLayout.CENTER);
         add(criarRodape(), BorderLayout.SOUTH);
     }
 
@@ -57,7 +59,13 @@ public class TelaInicio extends JFrame {
         btnInicio.setBackground(VINHO);
         btnInicio.setForeground(Color.WHITE);
         topo.add(btnInicio);
-        for (String s : new String[]{"Produtos", "Clientes", "Estoque", "Relatórios"}){
+        JButton btnProdutos = new JButton("Produtos");
+        btnProdutos.addActionListener(e -> {
+            telaProdutos.carregarTabela();
+            cards.show(painelCentral, "produtos");
+        });
+        topo.add(btnProdutos);
+        for (String s : new String[]{"Clientes", "Estoque", "Relatórios"}){
             topo.add(new JButton(s));
         }
         p.add(topo, BorderLayout.NORTH);
@@ -75,6 +83,15 @@ public class TelaInicio extends JFrame {
             new TelaLogin().setVisible(true);
             dispose();
         }
+    }
+
+    private JPanel criarPainelCentral() {
+        cards = new CardLayout();
+        painelCentral = new JPanel(cards);
+        telaProdutos = new TelaProdutos();
+        painelCentral.add(criarCentro(), "inicio");
+        painelCentral.add(telaProdutos, "produtos");
+        return painelCentral;
     }
 
     private JPanel criarCentro(){
