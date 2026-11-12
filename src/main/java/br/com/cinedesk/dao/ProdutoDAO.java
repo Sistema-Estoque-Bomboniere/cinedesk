@@ -110,4 +110,19 @@ public class ProdutoDAO {
         p.setAtivo(rs.getBoolean("ativo"));
         return p;
     }
+
+    public boolean existePorNome(String nome, int idIgnorado) {
+        String sql = "SELECT COUNT(*) FROM produto WHERE nome = ? AND id_produto<> ?";
+        try(Connection con = ConexaoFactory.getConexao();
+            PreparedStatement ps = con.prepareStatement(sql)){
+            ps.setString(1, nome);
+            ps.setInt(2, idIgnorado);
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                return rs.getInt(1) > 0;
+            }
+        } catch (SQLException e) {
+            throw new PersistenciaException("Erro ao verificar nome do produto.", e);
+        }
+    }
 }
