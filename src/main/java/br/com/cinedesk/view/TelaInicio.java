@@ -27,6 +27,8 @@ public class TelaInicio extends JFrame {
     private CardLayout cards;
     private JPanel painelCentral;
     private TelaProduto telaProduto;
+    private TelaClientes telaClientes;
+    private JButton[] botoesMenu;
 
     public TelaInicio(){
         setTitle("CineDesk - Controle de Estoque da Bomboniere");
@@ -56,17 +58,29 @@ public class TelaInicio extends JFrame {
         JPanel topo = new JPanel(new GridLayout(0,1,0,8));
         topo.setOpaque(false);
         JButton btnInicio = new JButton("Início");
-        btnInicio.setBackground(VINHO);
-        btnInicio.setForeground(Color.WHITE);
-        btnInicio.addActionListener(e -> cards.show(painelCentral, "inicio"));
-        topo.add(btnInicio);
         JButton btnProdutos = new JButton("Produtos");
+        JButton btnClientes = new JButton("Clientes");
+        botoesMenu = new JButton[]{btnInicio, btnProdutos, btnClientes};
+        selecionarMenu(btnInicio);
+
+        btnInicio.addActionListener(e -> {
+            selecionarMenu(btnInicio);
+            cards.show(painelCentral, "inicio");
+        });
+        topo.add(btnInicio);
         btnProdutos.addActionListener(e -> {
             telaProduto.carregarTabela();
+            selecionarMenu(btnProdutos);
             cards.show(painelCentral, "produtos");
         });
         topo.add(btnProdutos);
-        for (String s : new String[]{"Clientes", "Estoque", "Relatórios"}){
+        btnClientes.addActionListener(e -> {
+            telaClientes.carregarTabela();
+            selecionarMenu(btnClientes);
+            cards.show(painelCentral, "clientes");
+        });
+        topo.add(btnClientes);
+        for (String s : new String[]{"Estoque", "Relatórios"}){
             topo.add(new JButton(s));
         }
         p.add(topo, BorderLayout.NORTH);
@@ -74,6 +88,14 @@ public class TelaInicio extends JFrame {
         btnSair.addActionListener(e -> sair());
         p.add(btnSair, BorderLayout.SOUTH);
         return p;
+    }
+
+    private void selecionarMenu(JButton selecionado) {
+        for (JButton b : botoesMenu) {
+            boolean ativo = b == selecionado;
+            b.setBackground(ativo ? VINHO : UIManager.getColor("Button.background"));
+            b.setForeground(ativo ? Color.WHITE : UIManager.getColor("Button.foreground"));
+        }
     }
 
     private void sair() {
@@ -91,7 +113,9 @@ public class TelaInicio extends JFrame {
         painelCentral = new JPanel(cards);
         telaProduto = new TelaProduto();
         painelCentral.add(criarCentro(), "inicio");
+        telaClientes = new TelaClientes();
         painelCentral.add(telaProduto, "produtos");
+        painelCentral.add(telaClientes, "clientes");
 
         JPanel p = new JPanel(new BorderLayout(0, 10));
         p.setBorder(new EmptyBorder(10, 10, 10, 10));
