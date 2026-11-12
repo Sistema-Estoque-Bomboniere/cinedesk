@@ -148,10 +148,18 @@ public class TelaProduto extends JPanel {
     }
 
     private void novo() {
-        // Próxima parte: abrir o formulário vazio
+        abrirFormulario(null);
     }
 
     private void editar() {
-        // Próxima parte: abrir o formulário com o produto selecionado
+        abrirFormulario(produtoSelecionado());
+    }
+
+    private void abrirFormulario(Produto produto){
+        FormProduto form = new FormProduto(SwingUtilities.getWindowAncestor(this), produto);
+        form.setVisible(true);
+        if (form.isSalvo()){
+            carregarTabela();
+        }
     }
 }
