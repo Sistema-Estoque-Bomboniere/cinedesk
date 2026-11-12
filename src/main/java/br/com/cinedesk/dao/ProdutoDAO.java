@@ -1,5 +1,6 @@
 package br.com.cinedesk.dao;
 
+import br.com.cinedesk.exception.PersistenciaException;
 import br.com.cinedesk.model.Produto;
 import br.com.cinedesk.util.ConexaoFactory;
 import br.com.cinedesk.model.Categoria;
@@ -61,12 +62,16 @@ public class ProdutoDAO {
         }
     }
 
-    public void excluir(int id) throws SQLException {
+    public void excluir(int id){
         String sql = "DELETE FROM produto WHERE id_produto = ?";
         try (Connection con = ConexaoFactory.getConexao();
              PreparedStatement ps = con.prepareStatement(sql)) {
             ps.setInt(1, id);
             ps.executeUpdate();
+        }catch (SQLIntegrityConstraintViolationException e){
+            throw new PersistenciaException("Este produto possui movimentações de estoque e não pode ser excluído.", e);
+        }catch (SQLException e) {
+            throw new PersistenciaException("Erro ao excluir produto.", e);
         }
     }
 
