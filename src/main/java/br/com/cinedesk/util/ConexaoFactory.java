@@ -23,7 +23,7 @@ public final class ConexaoFactory {
 
         try (InputStream entrada = ConexaoFactory.class.getResourceAsStream("/db.properties")){
             if (entrada == null){
-                throw new PersistenciaException("Arquivo db.properties não encontrado em src/main/resources. Copie o db.properties.example e coloque sua senha.", null);
+                throw new PersistenciaException("Arquivo db.properties não encontrado em src/main/resources. Copie o db.properties e coloque sua senha.", null);
             }
             Properties props = new Properties();
             props.load(entrada);
