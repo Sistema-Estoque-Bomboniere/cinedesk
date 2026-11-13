@@ -63,7 +63,7 @@ public class TelaInicio extends JFrame {
         JButton btnProdutos = new JButton("Produtos");
         JButton btnClientes = new JButton("Clientes");
         JButton btnEstoque = new JButton("Estoque");
-        JButton btnRelatorios = new JButton("Relatorios");
+        JButton btnRelatorios = new JButton("Relatórios");
         botoesMenu = new JButton[]{btnInicio, btnProdutos, btnClientes, btnEstoque, btnRelatorios};
         selecionarMenu(btnInicio);
 
