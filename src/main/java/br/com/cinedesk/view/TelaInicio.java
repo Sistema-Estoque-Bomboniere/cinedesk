@@ -23,6 +23,7 @@ public class TelaInicio extends JFrame {
     private static final Color VINHO = new Color(116, 25, 25);
     private static final Color FUNDO = new Color(190, 190, 190);
     private static final Color BRANCO = Color.WHITE;
+    private static final String VERSAO = "1.0.0";
 
     private static final Font FONTE_TITULO = new Font("Segoe UI", Font.BOLD, 20);
     private static final Font FONTE_BOTAO  = new Font("Segoe UI", Font.BOLD, 13);
@@ -42,6 +43,11 @@ public class TelaInicio extends JFrame {
     private TelaEstoque telaEstoque;
     private TelaRelatorios telaRelatorios;
     private JButton[] botoesMenu;
+    private JButton btnInicio;
+    private JButton btnProdutos;
+    private JButton btnClientes;
+    private JButton btnEstoque;
+    private JButton btnRelatorios;
     private final InicioService inicioService = new InicioService();
     private JLabel lblTotalProdutos;
     private JLabel lblEstoqueBaixo;
@@ -63,12 +69,70 @@ public class TelaInicio extends JFrame {
 
     }
 
-    private JMenuBar criarMenu(){
+    private JMenuBar criarMenu() {
+        JMenu menuSistema = new JMenu("Sistema");
+        JMenuItem itemVersao = new JMenuItem("Versão do sistema");
+        itemVersao.addActionListener(e -> mostrarVersao());
+        JMenuItem itemSair = new JMenuItem("Sair");
+        itemSair.addActionListener(e -> sair());
+        menuSistema.add(itemVersao);
+        menuSistema.addSeparator();
+        menuSistema.add(itemSair);
+
+        JMenu menuCadastros = new JMenu("Cadastros");
+        JMenuItem itemProdutos = new JMenuItem("Produtos");
+        itemProdutos.addActionListener(e -> btnProdutos.doClick());
+        JMenuItem itemClientes = new JMenuItem("Clientes");
+        itemClientes.addActionListener(e -> btnClientes.doClick());
+        menuCadastros.add(itemProdutos);
+        menuCadastros.add(itemClientes);
+
+        JMenu menuEstoque = new JMenu("Estoque");
+        JMenuItem itemMovimentacoes = new JMenuItem("Movimentações");
+        itemMovimentacoes.addActionListener(e -> btnEstoque.doClick());
+        menuEstoque.add(itemMovimentacoes);
+
+        JMenu menuRelatorios = new JMenu("Relatórios");
+        JMenuItem itemRelEstoque = new JMenuItem("Relatório de Estoque");
+        itemRelEstoque.addActionListener(e -> telaRelatorios.gerarEstoque());
+        JMenuItem itemRelProdutos = new JMenuItem("Relatório de Produtos");
+        itemRelProdutos.addActionListener(e -> telaRelatorios.gerarProdutos());
+        JMenuItem itemRelClientes = new JMenuItem("Relatório de Clientes");
+        itemRelClientes.addActionListener(e -> telaRelatorios.gerarClientes());
+        menuRelatorios.add(itemRelEstoque);
+        menuRelatorios.add(itemRelProdutos);
+        menuRelatorios.add(itemRelClientes);
+
+        JMenu menuAjuda = new JMenu("Ajuda");
+        JMenuItem itemComoUsar = new JMenuItem("Como usar o CineDesk");
+        itemComoUsar.addActionListener(e -> mostrarAjuda());
+        menuAjuda.add(itemComoUsar);
+
         JMenuBar bar = new JMenuBar();
-        for (String s : new String[]{"Sistema", "Cadastros", "Estoque", "Relatórios", "Ajuda"}){
-            bar.add(new JMenu(s));
-        }
+        bar.add(menuSistema);
+        bar.add(menuCadastros);
+        bar.add(menuEstoque);
+        bar.add(menuRelatorios);
+        bar.add(menuAjuda);
         return bar;
+    }
+
+    private void mostrarVersao() {
+        JOptionPane.showMessageDialog(this,
+                "<html><b>CineDesk</b> - versão " + VERSAO + "<br>"
+                        + "Controle de Estoque da Bomboniere<br><br>"
+                        + "Equipe 03 - Etec Uirapuru, 2026</html>",
+                "Versão do sistema", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private void mostrarAjuda() {
+        JOptionPane.showMessageDialog(this,
+                "<html><b>Início:</b> resumo do sistema e produtos em estoque.<br>"
+                        + "<b>Produtos:</b> cadastrar, editar e excluir produtos.<br>"
+                        + "<b>Clientes:</b> cadastrar, editar e excluir clientes.<br>"
+                        + "<b>Estoque:</b> registrar as entradas de produtos.<br>"
+                        + "<b>Relatórios:</b> gerar os relatórios em PDF.</html>",
+                "Como usar o CineDesk", JOptionPane.INFORMATION_MESSAGE);
     }
 
     private JPanel criarMenuLateral(){
@@ -78,11 +142,11 @@ public class TelaInicio extends JFrame {
 
         JPanel topo = new JPanel(new GridLayout(0,1,0,8));
         topo.setOpaque(false);
-        JButton btnInicio = new JButton("Início");
-        JButton btnProdutos = new JButton("Produtos");
-        JButton btnClientes = new JButton("Clientes");
-        JButton btnEstoque = new JButton("Estoque");
-        JButton btnRelatorios = new JButton("Relatórios");
+        btnInicio = new JButton("Início");
+        btnProdutos = new JButton("Produtos");
+        btnClientes = new JButton("Clientes");
+        btnEstoque = new JButton("Estoque");
+        btnRelatorios = new JButton("Relatórios");
         botoesMenu = new JButton[]{btnInicio, btnProdutos, btnClientes, btnEstoque, btnRelatorios};
         selecionarMenu(btnInicio);
 

@@ -37,7 +37,7 @@ public class TelaRelatorios extends JPanel {
         return p;
     }
 
-    private void gerarEstoque() {
+    public void gerarEstoque() {
         File arquivo = escolherArquivo("relatorio-estoque");
         if (arquivo == null) {
             return;
@@ -52,7 +52,7 @@ public class TelaRelatorios extends JPanel {
         }
     }
 
-    private void gerarProdutos() {
+    public void gerarProdutos() {
         File arquivo = escolherArquivo("relatorio-produtos");
         if (arquivo == null) {
             return;
@@ -67,7 +67,7 @@ public class TelaRelatorios extends JPanel {
         }
     }
 
-    private void gerarClientes() {
+    public void gerarClientes() {
         File arquivo = escolherArquivo("relatorio-clientes");
         if (arquivo == null) {
             return;
