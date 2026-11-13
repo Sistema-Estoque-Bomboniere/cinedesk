@@ -239,9 +239,8 @@ public class TelaInicio extends JFrame {
                 BorderFactory.createLineBorder(Color.GRAY),
                 new EmptyBorder(8, 12, 8, 12)));
 
-        JLabel logo = new JLabel("CineDesk");
-        logo.setFont(new Font("Segoe UI", Font.BOLD, 30));
-        logo.setForeground(VINHO);
+        // Altura equivalente à do texto anterior (Segoe UI Bold 30)
+        JLabel logo = new JLabel(new LogoCineDeskIcon(24));
 
         JLabel subtitulo = new JLabel("Controle de Estoque da Bomboniere");
         subtitulo.setFont(new Font("Segoe UI", Font.BOLD, 16));
