@@ -29,6 +29,7 @@ public class TelaInicio extends JFrame {
     private TelaProduto telaProduto;
     private TelaClientes telaClientes;
     private TelaEstoque telaEstoque;
+    private TelaRelatorios telaRelatorios;
     private JButton[] botoesMenu;
 
     public TelaInicio(){
@@ -62,7 +63,8 @@ public class TelaInicio extends JFrame {
         JButton btnProdutos = new JButton("Produtos");
         JButton btnClientes = new JButton("Clientes");
         JButton btnEstoque = new JButton("Estoque");
-        botoesMenu = new JButton[]{btnInicio, btnProdutos, btnClientes, btnEstoque};
+        JButton btnRelatorios = new JButton("Relatorios");
+        botoesMenu = new JButton[]{btnInicio, btnProdutos, btnClientes, btnEstoque, btnRelatorios};
         selecionarMenu(btnInicio);
 
         btnInicio.addActionListener(e -> {
@@ -88,9 +90,11 @@ public class TelaInicio extends JFrame {
             cards.show(painelCentral, "estoque");
         });
         topo.add(btnEstoque);
-        for (String s : new String[]{"Relatórios"}){
-            topo.add(new JButton(s));
-        }
+        btnRelatorios.addActionListener(e -> {
+            selecionarMenu(btnRelatorios);
+            cards.show(painelCentral, "relatorios");
+        });
+        topo.add(btnRelatorios);
         p.add(topo, BorderLayout.NORTH);
         JButton btnSair = new JButton("Sair");
         btnSair.addActionListener(e -> sair());
@@ -126,6 +130,8 @@ public class TelaInicio extends JFrame {
         painelCentral.add(telaClientes, "clientes");
         telaEstoque = new TelaEstoque();
         painelCentral.add(telaEstoque, "estoque");
+        telaRelatorios = new TelaRelatorios();
+        painelCentral.add(telaRelatorios, "relatorios");
 
         JPanel p = new JPanel(new BorderLayout(0, 10));
         p.setBorder(new EmptyBorder(10, 10, 10, 10));
