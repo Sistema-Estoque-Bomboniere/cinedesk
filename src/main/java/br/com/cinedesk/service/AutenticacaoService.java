@@ -55,8 +55,8 @@ public class AutenticacaoService {
             throw new NegocioException("As senhas não coincidem.");
         }
 
-        if (!precisaCadastrarAdmin()) {
-            throw new NegocioException("O administrador já foi cadastrado.");
+        if (funcionarioDAO.buscarPorLogin(login.trim()).isPresent()) {
+            throw new NegocioException("Já existe um funcionário com esse usuário.");
         }
 
         Funcionario funcionario = new Funcionario();

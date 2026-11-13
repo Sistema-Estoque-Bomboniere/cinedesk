@@ -26,6 +26,7 @@ public class TelaLogin extends JFrame{
     private final JTextField txtUsuario = new JTextField(20);
     private final JPasswordField txtSenha = new JPasswordField(20);
     private final JButton btnLogin = new JButton("Login");
+    private final JButton btnCadastrar = new JButton("Cadastrar");
     private final AutenticacaoService autenticacaoService = new AutenticacaoService();
 
     public TelaLogin() {
@@ -45,6 +46,7 @@ public class TelaLogin extends JFrame{
 
         JPanel painelBotoes = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
         painelBotoes.add(btnLogin);
+        painelBotoes.add(btnCadastrar);
         gbc.gridx = 0;
         gbc.gridy = 2;
         gbc.gridwidth = 2;
@@ -52,6 +54,7 @@ public class TelaLogin extends JFrame{
         painel.add(painelBotoes, gbc);
 
         btnLogin.addActionListener(e -> login());
+        btnCadastrar.addActionListener(e -> abrirCadastro());
 
 
         getRootPane().setDefaultButton(btnLogin);
@@ -82,6 +85,11 @@ public class TelaLogin extends JFrame{
         gbc.fill = GridBagConstraints.HORIZONTAL;
         painel.add(campo, gbc);
         gbc.fill = GridBagConstraints.NONE;
+    }
+
+    private void abrirCadastro() {
+        new TelaCadastro().setVisible(true);
+        dispose();
     }
 
     private void login() {
