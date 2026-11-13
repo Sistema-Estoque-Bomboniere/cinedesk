@@ -35,9 +35,7 @@ public class MovimentacaoEstoqueService {
     }
 
     public void registrarEntrada(MovimentacaoEstoque m) {
-        if (!Sessao.isLogado()) {
-            throw new NegocioException("Nenhum funcionário logado. Faça login novamente.");
-        }
+        verificarLogin();
         validar(m);
         m.setFuncionario(Sessao.getFuncionarioLogado());
         m.setDataHora(LocalDateTime.now());
@@ -46,6 +44,7 @@ public class MovimentacaoEstoqueService {
 
     // "original" é a movimentação como está no banco; "m" traz os dados novos digitados
     public void atualizar(MovimentacaoEstoque original, MovimentacaoEstoque m) {
+        verificarLogin();
         validar(m);
 
         // Desfazer a quantidade antiga não pode deixar o estoque negativo
@@ -65,6 +64,7 @@ public class MovimentacaoEstoqueService {
     }
 
     public void excluir(MovimentacaoEstoque m) {
+        verificarLogin();
         verificarEstoque(m.getProduto().getId(), m.getQuantidade(), "Não é possível excluir esta entrada");
         movimentacaoDAO.excluir(m.getId());
     }
@@ -87,6 +87,12 @@ public class MovimentacaoEstoqueService {
         if (produto.getQuantidade() < quantidadeRetirada) {
             throw new NegocioException(acao + ": o produto " + produto + " tem apenas "
                     + produto.getQuantidade() + " unidade(s) em estoque.");
+        }
+    }
+
+    private void verificarLogin(){
+        if(!Sessao.isLogado()){
+            throw new NegocioException("Nenhum funcionário logado. Faça login novamente.");
         }
     }
 }
