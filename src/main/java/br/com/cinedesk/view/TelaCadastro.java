@@ -30,6 +30,7 @@ public class TelaCadastro extends JFrame {
     private final JPasswordField txtSenha = new JPasswordField(20);
     private final JPasswordField txtConfirmarSenha = new JPasswordField(20);
     private final JButton btnCadastrar = new JButton("Cadastrar");
+    private final JButton btnLogin = new JButton("Login");
 
     public TelaCadastro() {
         setTitle("CineDesk - Cadastro");
@@ -50,6 +51,7 @@ public class TelaCadastro extends JFrame {
 
         JPanel painelBotoes = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
         painelBotoes.add(btnCadastrar);
+        painelBotoes.add(btnLogin);
         gbc.gridx = 0;
         gbc.gridy = 5;
         gbc.gridwidth = 2;
@@ -57,6 +59,7 @@ public class TelaCadastro extends JFrame {
         painel.add(painelBotoes, gbc);
 
         btnCadastrar.addActionListener(e -> cadastrar());
+        btnLogin.addActionListener(e -> login());
 
 
         JPanel cabecalho = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
@@ -92,7 +95,7 @@ public class TelaCadastro extends JFrame {
 
         try {
             autenticacaoService.cadastrarAdministrador(txtNome.getText(), txtUsuario.getText(), senha, confirmacao);
-            JOptionPane.showMessageDialog(this, "Administrador cadastrado com sucesso! Faça o login.");
+            JOptionPane.showMessageDialog(this, "Funcionário cadastrado com sucesso! Faça o login.");
             login();
         } catch (NegocioException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Aviso", JOptionPane.WARNING_MESSAGE);
