@@ -1,17 +1,29 @@
 package br.com.cinedesk.view;
 
+import br.com.cinedesk.exception.PersistenciaException;
+import br.com.cinedesk.model.Produto;
+import br.com.cinedesk.model.ResumoInicio;
+import br.com.cinedesk.service.InicioService;
+import br.com.cinedesk.util.FormatadorUtil;
 import br.com.cinedesk.util.Sessao;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableRowSorter;
 import java.awt.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Pattern;
 
 public class TelaInicio extends JFrame {
     /* ============ PALETA DE CORES ============ */
     private static final Color VINHO = new Color(116, 25, 25);
     private static final Color FUNDO = new Color(190, 190, 190);
     private static final Color BRANCO = Color.WHITE;
+    private static final String VERSAO = "1.0.0";
 
     private static final Font FONTE_TITULO = new Font("Segoe UI", Font.BOLD, 20);
     private static final Font FONTE_BOTAO  = new Font("Segoe UI", Font.BOLD, 13);
@@ -31,6 +43,17 @@ public class TelaInicio extends JFrame {
     private TelaEstoque telaEstoque;
     private TelaRelatorios telaRelatorios;
     private JButton[] botoesMenu;
+    private JButton btnInicio;
+    private JButton btnProdutos;
+    private JButton btnClientes;
+    private JButton btnEstoque;
+    private JButton btnRelatorios;
+    private final InicioService inicioService = new InicioService();
+    private JLabel lblTotalProdutos;
+    private JLabel lblEstoqueBaixo;
+    private JLabel lblEntradasRecentes;
+    private JLabel lblTotalClientes;
+    private TableRowSorter<DefaultTableModel> sorter;
 
     public TelaInicio(){
         setTitle("CineDesk - Controle de Estoque da Bomboniere");
@@ -42,14 +65,74 @@ public class TelaInicio extends JFrame {
         add(criarMenuLateral(), BorderLayout.WEST);
         add(criarPainelCentral(), BorderLayout.CENTER);
         add(criarRodape(), BorderLayout.SOUTH);
+        atualizarInicio();
+
     }
 
-    private JMenuBar criarMenu(){
+    private JMenuBar criarMenu() {
+        JMenu menuSistema = new JMenu("Sistema");
+        JMenuItem itemVersao = new JMenuItem("Versão do sistema");
+        itemVersao.addActionListener(e -> mostrarVersao());
+        JMenuItem itemSair = new JMenuItem("Sair");
+        itemSair.addActionListener(e -> sair());
+        menuSistema.add(itemVersao);
+        menuSistema.addSeparator();
+        menuSistema.add(itemSair);
+
+        JMenu menuCadastros = new JMenu("Cadastros");
+        JMenuItem itemProdutos = new JMenuItem("Produtos");
+        itemProdutos.addActionListener(e -> btnProdutos.doClick());
+        JMenuItem itemClientes = new JMenuItem("Clientes");
+        itemClientes.addActionListener(e -> btnClientes.doClick());
+        menuCadastros.add(itemProdutos);
+        menuCadastros.add(itemClientes);
+
+        JMenu menuEstoque = new JMenu("Estoque");
+        JMenuItem itemMovimentacoes = new JMenuItem("Movimentações");
+        itemMovimentacoes.addActionListener(e -> btnEstoque.doClick());
+        menuEstoque.add(itemMovimentacoes);
+
+        JMenu menuRelatorios = new JMenu("Relatórios");
+        JMenuItem itemRelEstoque = new JMenuItem("Relatório de Estoque");
+        itemRelEstoque.addActionListener(e -> telaRelatorios.gerarEstoque());
+        JMenuItem itemRelProdutos = new JMenuItem("Relatório de Produtos");
+        itemRelProdutos.addActionListener(e -> telaRelatorios.gerarProdutos());
+        JMenuItem itemRelClientes = new JMenuItem("Relatório de Clientes");
+        itemRelClientes.addActionListener(e -> telaRelatorios.gerarClientes());
+        menuRelatorios.add(itemRelEstoque);
+        menuRelatorios.add(itemRelProdutos);
+        menuRelatorios.add(itemRelClientes);
+
+        JMenu menuAjuda = new JMenu("Ajuda");
+        JMenuItem itemComoUsar = new JMenuItem("Como usar o CineDesk");
+        itemComoUsar.addActionListener(e -> mostrarAjuda());
+        menuAjuda.add(itemComoUsar);
+
         JMenuBar bar = new JMenuBar();
-        for (String s : new String[]{"Sistema", "Cadastros", "Estoque", "Relatórios", "Ajuda"}){
-            bar.add(new JMenu(s));
-        }
+        bar.add(menuSistema);
+        bar.add(menuCadastros);
+        bar.add(menuEstoque);
+        bar.add(menuRelatorios);
+        bar.add(menuAjuda);
         return bar;
+    }
+
+    private void mostrarVersao() {
+        JOptionPane.showMessageDialog(this,
+                "<html><b>CineDesk</b> - versão " + VERSAO + "<br>"
+                        + "Controle de Estoque da Bomboniere<br><br>"
+                        + "Equipe 03 - Etec Uirapuru, 2026</html>",
+                "Versão do sistema", JOptionPane.INFORMATION_MESSAGE);
+    }
+
+    private void mostrarAjuda() {
+        JOptionPane.showMessageDialog(this,
+                "<html><b>Início:</b> resumo do sistema e produtos em estoque.<br>"
+                        + "<b>Produtos:</b> cadastrar, editar e excluir produtos.<br>"
+                        + "<b>Clientes:</b> cadastrar, editar e excluir clientes.<br>"
+                        + "<b>Estoque:</b> registrar as entradas de produtos.<br>"
+                        + "<b>Relatórios:</b> gerar os relatórios em PDF.</html>",
+                "Como usar o CineDesk", JOptionPane.INFORMATION_MESSAGE);
     }
 
     private JPanel criarMenuLateral(){
@@ -59,15 +142,16 @@ public class TelaInicio extends JFrame {
 
         JPanel topo = new JPanel(new GridLayout(0,1,0,8));
         topo.setOpaque(false);
-        JButton btnInicio = new JButton("Início");
-        JButton btnProdutos = new JButton("Produtos");
-        JButton btnClientes = new JButton("Clientes");
-        JButton btnEstoque = new JButton("Estoque");
-        JButton btnRelatorios = new JButton("Relatórios");
+        btnInicio = new JButton("Início");
+        btnProdutos = new JButton("Produtos");
+        btnClientes = new JButton("Clientes");
+        btnEstoque = new JButton("Estoque");
+        btnRelatorios = new JButton("Relatórios");
         botoesMenu = new JButton[]{btnInicio, btnProdutos, btnClientes, btnEstoque, btnRelatorios};
         selecionarMenu(btnInicio);
 
         btnInicio.addActionListener(e -> {
+            atualizarInicio();
             selecionarMenu(btnInicio);
             cards.show(painelCentral, "inicio");
         });
@@ -190,21 +274,24 @@ public class TelaInicio extends JFrame {
 
     private JPanel criarCards() {
         JPanel p = new JPanel(new GridLayout(1, 4, 10, 0));
-        p.add(card("Total de Produtos", "0"));
-        p.add(card("Estoque Baixo", "0"));
-        p.add(card("Entradas Recentes", "0"));
-        p.add(card("Total de Clientes", "0"));
+        lblTotalProdutos = new JLabel("0", SwingConstants.CENTER);
+        lblEstoqueBaixo = new JLabel("0", SwingConstants.CENTER);
+        lblEntradasRecentes = new JLabel("0", SwingConstants.CENTER);
+        lblTotalClientes = new JLabel("0", SwingConstants.CENTER);
+        p.add(card("Total de Produtos", lblTotalProdutos));
+        p.add(card("Estoque Baixo", lblEstoqueBaixo));
+        p.add(card("Entradas Recentes (7 dias)", lblEntradasRecentes));
+        p.add(card("Total de Clientes", lblTotalClientes));
         return p;
     }
 
-    private JPanel card(String titulo, String valor) {
+    private JPanel card(String titulo, JLabel valor) {
         JPanel c = new JPanel(new GridLayout(2, 1));
         c.setBorder(BorderFactory.createLineBorder(Color.GRAY));
         JLabel t = new JLabel(titulo, SwingConstants.CENTER);
-        JLabel v = new JLabel(valor, SwingConstants.CENTER);
-        v.setFont(new Font("SansSerif", Font.BOLD, 22));
+        valor.setFont(new Font("SansSerif", Font.BOLD, 22));
         c.add(t);
-        c.add(v);
+        c.add(valor);
         return c;
     }
 
@@ -219,16 +306,66 @@ public class TelaInicio extends JFrame {
         filtros.add(cbFiltro, BorderLayout.EAST);
 
         modelo = new DefaultTableModel(
-                new String[]{"Código", "Categoria", "Quantidade", "Preço Unitário", "Estoque Mínimo", "Status"}, 0){
+                new String[]{"Código", "Produto", "Categoria", "Quantidade", "Preço Unitário", "Estoque Mínimo", "Status"}, 0){
             @Override public boolean isCellEditable(int r, int c){return  false;}
         };
         tabela = new JTable(modelo);
         tabela.getTableHeader().setBackground(VINHO);
         tabela.getTableHeader().setForeground(Color.WHITE);
+        sorter = new TableRowSorter<>(modelo);
+        tabela.setRowSorter(sorter);
+
+        txtPesquisa.getDocument().addDocumentListener(new DocumentListener() {
+            @Override public void insertUpdate(DocumentEvent e) { filtrar(); }
+            @Override public void removeUpdate(DocumentEvent e) { filtrar(); }
+            @Override public void changedUpdate(DocumentEvent e) { filtrar(); }
+        });
+        cbFiltro.addActionListener(e -> filtrar());
 
         p.add(filtros, BorderLayout.NORTH);
         p.add(new JScrollPane(tabela), BorderLayout.CENTER);
         return p;
+    }
+
+    private void atualizarInicio(){
+        try {
+            ResumoInicio resumo = inicioService.carregarResumo();
+            lblTotalProdutos.setText(String.valueOf(resumo.totalProdutos()));
+            lblEstoqueBaixo.setText(String.valueOf(resumo.estoqueBaixo()));
+            lblEntradasRecentes.setText(String.valueOf(resumo.entradaRecentes()));
+            lblTotalClientes.setText(String.valueOf(resumo.totalClientes()));
+
+            modelo.setRowCount(0);
+            for (Produto p : inicioService.listarProdutosAtivos()) {
+                modelo.addRow(new Object[]{
+                        p.getCodigo(),
+                        p.getNome(),
+                        p.getCategoria().getNome(),
+                        p.getQuantidade(),
+                        FormatadorUtil.moeda(p.getPrecoUnitario()),
+                        p.getEstoqueMinimo(),
+                        p.isEstoqueCritico() ? "Crítico" : "Normal"
+                });
+            }
+        } catch (PersistenciaException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void filtrar() {
+        List<RowFilter<DefaultTableModel, Integer>> filtros = new ArrayList<>();
+
+        String texto = txtPesquisa.getText().trim();
+        if (!texto.isEmpty()) {
+            filtros.add(RowFilter.regexFilter("(?i)" + Pattern.quote(texto)));
+        }
+
+        String status = (String) cbFiltro.getSelectedItem();
+        if (!"Todos".equals(status)) {
+            filtros.add(RowFilter.regexFilter("^" + status + "$", 6));
+        }
+
+        sorter.setRowFilter(RowFilter.andFilter(filtros));
     }
 
     private JPanel criarRodape(){
