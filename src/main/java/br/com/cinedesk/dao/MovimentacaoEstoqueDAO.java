@@ -50,7 +50,7 @@ public class MovimentacaoEstoqueDAO {
                     }
                 }
                 con.commit();
-            } catch (SQLException e) {
+            } catch (SQLException | RuntimeException e) {
                 con.rollback();
                 throw e;
             } finally {
@@ -71,34 +71,6 @@ public class MovimentacaoEstoqueDAO {
             throw new PersistenciaException("Erro ao listar as movimentações de estoque.", e);
         }
         return lista;
-    }
-
-    public List<MovimentacaoEstoque> listarPorProduto(int produtoId) {
-        List<MovimentacaoEstoque> lista = new ArrayList<>();
-        try (Connection con = ConexaoFactory.getConexao();
-             PreparedStatement ps = con.prepareStatement(
-                     SELECT_BASE + "WHERE m.id_produto = ? ORDER BY m.data_hora_movimentacao DESC")) {
-            ps.setInt(1, produtoId);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) lista.add(mapear(rs));
-            }
-        } catch (SQLException e) {
-            throw new PersistenciaException("Erro ao listar as movimentações do produto.", e);
-        }
-        return lista;
-    }
-
-    public MovimentacaoEstoque buscarPorId(int id) {
-        try (Connection con = ConexaoFactory.getConexao();
-             PreparedStatement ps = con.prepareStatement(SELECT_BASE + "WHERE m.id_movimentacao = ?")) {
-            ps.setInt(1, id);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) return mapear(rs);
-            }
-        } catch (SQLException e) {
-            throw new PersistenciaException("Erro ao buscar a movimentação de estoque.", e);
-        }
-        return null;
     }
 
     /**
@@ -137,7 +109,7 @@ public class MovimentacaoEstoqueDAO {
                     ps.executeUpdate();
                 }
                 con.commit();
-            } catch (SQLException e) {
+            } catch (SQLException | RuntimeException e) {
                 con.rollback();
                 throw e;
             } finally {
@@ -166,7 +138,7 @@ public class MovimentacaoEstoqueDAO {
                     ps.executeUpdate();
                 }
                 con.commit();
-            } catch (SQLException e) {
+            } catch (SQLException | RuntimeException e) {
                 con.rollback();
                 throw e;
             } finally {
