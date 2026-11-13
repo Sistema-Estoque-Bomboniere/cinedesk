@@ -24,18 +24,56 @@ public class TelaRelatorios extends JPanel {
         JButton btnEstoque = new JButton("Relatório de Estoque");
         btnEstoque.addActionListener(e -> gerarEstoque());
 
+        JButton btnProdutos = new JButton("Relatório de Produtos");
+        btnProdutos.addActionListener(e -> gerarProdutos());
+
+        JButton btnClientes = new JButton("Relatório de Clientes");
+        btnClientes.addActionListener(e -> gerarClientes());
+
         JPanel p = new JPanel(new FlowLayout(FlowLayout.LEFT));
         p.add(btnEstoque);
+        p.add(btnProdutos);
+        p.add(btnClientes);
         return p;
     }
 
     private void gerarEstoque() {
         File arquivo = escolherArquivo("relatorio-estoque");
         if (arquivo == null) {
-            return;  // usuário cancelou
+            return;
         }
         try {
             relatorioService.gerarRelatorioEstoque(arquivo);
+            perguntarSeAbre(arquivo);
+        } catch (NegocioException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Atenção", JOptionPane.WARNING_MESSAGE);
+        } catch (PersistenciaException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void gerarProdutos() {
+        File arquivo = escolherArquivo("relatorio-produtos");
+        if (arquivo == null) {
+            return;
+        }
+        try {
+            relatorioService.gerarRelatorioProdutos(arquivo);
+            perguntarSeAbre(arquivo);
+        } catch (NegocioException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Atenção", JOptionPane.WARNING_MESSAGE);
+        } catch (PersistenciaException e) {
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+        }
+    }
+
+    private void gerarClientes() {
+        File arquivo = escolherArquivo("relatorio-clientes");
+        if (arquivo == null) {
+            return;
+        }
+        try {
+            relatorioService.gerarRelatorioClientes(arquivo);
             perguntarSeAbre(arquivo);
         } catch (NegocioException e) {
             JOptionPane.showMessageDialog(this, e.getMessage(), "Atenção", JOptionPane.WARNING_MESSAGE);
