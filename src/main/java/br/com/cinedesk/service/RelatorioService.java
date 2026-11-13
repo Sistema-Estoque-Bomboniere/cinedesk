@@ -69,7 +69,7 @@ public class RelatorioService {
             resumo.setSpacingBefore(10);
             doc.add(resumo);
             doc.add(new Paragraph("Valor total em estoque: " + FormatadorUtil.moeda(valorTotal)));
-        } catch (IOException e) {
+        } catch (IOException | DocumentException | ExceptionConverter e) {
             throw new NegocioException("Não foi possível salvar o PDF. Verifique se o arquivo não está aberto em outro programa.");
         }
     }
@@ -105,7 +105,7 @@ public class RelatorioService {
                     + " (" + ativos + " ativos, " + (produtos.size() - ativos) + " inativos)");
             resumo.setSpacingBefore(10);
             doc.add(resumo);
-        } catch (IOException e) {
+        } catch (IOException | DocumentException | ExceptionConverter e) {
             throw new NegocioException("Não foi possível salvar o PDF. Verifique se o arquivo não está aberto em outro programa.");
         }
     }
@@ -141,7 +141,7 @@ public class RelatorioService {
                     + " (" + ativos + " ativos, " + (clientes.size() - ativos) + " inativos)");
             resumo.setSpacingBefore(10);
             doc.add(resumo);
-        } catch (IOException e) {
+        } catch (IOException | DocumentException | ExceptionConverter e) {
             throw new NegocioException("Não foi possível salvar o PDF. Verifique se o arquivo não está aberto em outro programa.");
         }
     }
