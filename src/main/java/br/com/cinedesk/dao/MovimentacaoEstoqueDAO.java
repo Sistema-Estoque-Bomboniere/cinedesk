@@ -50,7 +50,7 @@ public class MovimentacaoEstoqueDAO {
                     }
                 }
                 con.commit();
-            } catch (SQLException e) {
+            } catch (SQLException | RuntimeException e) {
                 con.rollback();
                 throw e;
             } finally {
@@ -137,7 +137,7 @@ public class MovimentacaoEstoqueDAO {
                     ps.executeUpdate();
                 }
                 con.commit();
-            } catch (SQLException e) {
+            } catch (SQLException | RuntimeException e) {
                 con.rollback();
                 throw e;
             } finally {
@@ -166,7 +166,7 @@ public class MovimentacaoEstoqueDAO {
                     ps.executeUpdate();
                 }
                 con.commit();
-            } catch (SQLException e) {
+            } catch (SQLException | RuntimeException e) {
                 con.rollback();
                 throw e;
             } finally {
