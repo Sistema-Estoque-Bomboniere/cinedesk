@@ -83,6 +83,18 @@ public class ProdutoDAO {
         }
     }
 
+    public void desativar(int id) {
+        String sql = "UPDATE produto SET ativo = ? WHERE id_produto = ?";
+        try (Connection con = ConexaoFactory.getConexao();
+             PreparedStatement ps = con.prepareStatement(sql)) {
+            ps.setBoolean(1, false);
+            ps.setInt(2, id);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            throw new PersistenciaException("Erro ao desativar produto.", e);
+        }
+    }
+
     // Parâmetros 1 a 7, na mesma ordem do INSERT e do UPDATE
     private void preencher(PreparedStatement ps, Produto p) throws SQLException {
         ps.setString(1, p.getNome());
