@@ -66,11 +66,11 @@ public class ProdutoService {
     }
 
     public void excluir(int id){
-        produtoDAO.excluir(id);
+        produtoDAO.desativar(id);
     }
 
     public List<Produto> listar(){
-        return produtoDAO.listar();
+        return produtoDAO.listar().stream().filter(Produto::isAtivo).toList();
     }
 
     public List<Categoria> listarCategorias(){
